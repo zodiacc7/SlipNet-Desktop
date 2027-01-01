@@ -48,7 +48,7 @@ Rules that are enforced:
 - A panic inside one connection closes only that connection.
 - SOCKS5: username/password (RFC 1929) and no-auth methods. Only `CONNECT` is supported. `BIND` and `UDP ASSOCIATE` return reply `0x07`. A nonzero RSV, port 0, and malformed or unknown address types are rejected with the matching reply code.
 - HTTP CONNECT: only `CONNECT`. Requests with a body are refused. Basic `Proxy-Authorization` is required when credentials are configured (407 with `Proxy-Authenticate` otherwise).
-- Bytes the client sent before the handshake finished are forwarded. Each direction does a TCP half-close when the peer is done.
+- Bytes the client sent before the handshake finished are forwarded. Each direction uses TCP half-close when supported. If the connection wrapper does not support half-close, the relay sets a bounded read deadline; if that deadline cannot be set, it closes the connection to prevent a stuck relay.
 
 ## Known limits
 
