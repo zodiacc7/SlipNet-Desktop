@@ -1,0 +1,34 @@
+name: Review finding
+description: A defect or risk found during review that is not tied to an open PR. Use the PR thread for findings on a PR.
+title: "[finding] "
+labels: ["needs-discussion"]
+body:
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options:
+        - CRITICAL
+        - HIGH
+        - MEDIUM
+        - LOW
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: File or area
+      placeholder: "core/internal/proxy/socks5.go"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Finding
+      description: What is wrong, how to reproduce it, and the evidence (code lines, test output, or spec section).
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested fix
