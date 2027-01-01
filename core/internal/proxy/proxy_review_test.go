@@ -2,6 +2,7 @@ package proxy
 
 import (
 	"context"
+	"errors"
 	"io"
 	"net"
 	"testing"
@@ -130,5 +131,25 @@ func TestResponseSurvivesClientHalfCloseOnNonHalfCloseConn(t *testing.T) {
 	}
 	if string(got) != "pong" {
 		t.Fatalf("got %q, want pong", got)
+	}
+}
+
+
+// deadlineErrorConn simulates a connection wrapper that cannot set read deadlines.
+type deadlineErrorConn struct{ net.Conn }
+
+func (c deadlineErrorConn) SetReadDeadline(time.Time) error {
+	return errors.New("read deadlines unsupported")
+}
+
+func TestFinishDirectionClosesWhenReadDeadlineUnsupported(t *testing.T) {
+	left, right := net.Pipe()
+	defer right.Close()
+	wrapped := deadlineErrorConn{Conn: left}
+	finishDirection(wrapped)
+
+	_ = right.SetReadDeadline(time.Now().Add(time.Second))
+	if _, err := right.Write([]byte("x")); err == nil {
+		t.Fatal("connection should be closed when read deadline cannot be set")
 	}
 }
