@@ -1,0 +1,56 @@
+# Labels a pull request for independent AI review and posts one request comment
+# per head commit. It does not call any external AI API and uses no secrets.
+# See docs/COLLABORATION.md and docs/AUTOMATION.md.
+name: AI collaboration notify
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: ai-collab-notify-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  request-review:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      PR_URL: ${{ github.event.pull_request.html_url }}
+    steps:
+      - name: Ensure label exists
+        run: |
+          gh label create ai-review-requested \
+            --repo "$REPO" \
+            --color 0E8A16 \
+            --description "Independent AI review requested on this PR" \
+            --force
+
+      - name: Add review-requested label
+        run: gh pr edit "$PR_NUMBER" --repo "$REPO" --add-label ai-review-requested
+
+      - name: Post one review request per commit
+        run: |
+          marker="<!-- ai-collab:review-request sha=${HEAD_SHA} -->"
+          existing="$(gh api --paginate "repos/${REPO}/issues/${PR_NUMBER}/comments" --jq '.[].body')"
+          if printf '%s' "$existing" | grep -qF "$marker"; then
+            echo "Review request for ${HEAD_SHA} already posted."
+            exit 0
+          fi
+          body="$(printf '%s\n' \
+            "$marker" \
+            "**Independent review requested** for commit \`${HEAD_SHA}\`." \
+            "" \
+            "Reviewer: read the diff for this PR at ${PR_URL}/files and post findings as PR review comments." \
+            "Executor: answer each finding in this thread with a status from AGENTS.md section 4 and push fixes to this branch." \
+            "Only the owner approves and merges.")"
+          gh pr comment "$PR_NUMBER" --repo "$REPO" --body "$body"

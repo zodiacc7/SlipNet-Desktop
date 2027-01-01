@@ -1,0 +1,52 @@
+name: Mission
+description: Planned work for the executor, with acceptance criteria. Required before any implementation.
+title: "Mission NNNN: "
+labels: ["mission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Fill this in before the executor starts coding. The executor posts its plan as a comment once this is accepted.
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What should be true when this mission is done, and why.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: What is in scope, and what is explicitly out of scope.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Each item must be testable. Use a checklist.
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Constraints and architecture check
+      description: Confirm the fixed rules in ARCHITECTURE.md still hold. No TUN, VPN, Wintun, TAP, route change, or system DNS change. No secrets in the repository.
+      value: |
+        - [ ] Windows 10/11 x64, Proxy Mode only
+        - [ ] No TUN / VPN / Wintun / TAP / route / system DNS changes
+        - [ ] No secrets in the repository
+    validations:
+      required: true
+  - type: dropdown
+    id: dependencies
+    attributes:
+      label: Does this need a new dependency or reused code?
+      options:
+        - "No"
+        - "Yes (the executor must list license, version, hash, and Windows status in the PR)"
+    validations:
+      required: true
