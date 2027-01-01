@@ -347,7 +347,10 @@ func finishDirection(dst net.Conn) {
 	}
 	// No half-close support: bound the reverse direction instead of closing it.
 	// Reads from dst are what the reverse direction depends on.
-	_ = dst.SetReadDeadline(time.Now().Add(RelayLinger))
+	if err := dst.SetReadDeadline(time.Now().Add(RelayLinger)); err != nil {
+		// Without a deadline or half-close, the reverse copy could block forever.
+		_ = dst.Close()
+	}
 }
 
 func parsePort(s string) (int, error) {
